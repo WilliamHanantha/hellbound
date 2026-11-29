@@ -281,7 +281,10 @@ class _HellboundState extends State<Hellbound> {
     }
   }
 
-  // TODO(Agni): acceptPact() untuk invitation & agreement.
+  Future<void> acceptPact() => perform(() async {
+    await repository.respond(selected!, true);
+    await load();
+  });
   void refresh(VoidCallback action) => setState(action);
   void go(String next) => setState(() {
     loginError = null;
@@ -320,8 +323,9 @@ class _HellboundState extends State<Hellbound> {
   }
 
   Future<void> updateStatus(String status) => perform(() async {
-    // TODO(Agni): status 'Declined' (decline invitation).
-    if (status == 'Under Verification') {
+     if (status == 'Declined') {
+      await repository.respond(selected!, false);
+    } else if (status == 'Under Verification') {
       await repository.submit(
         selected!,
         evidence.text.trim(),

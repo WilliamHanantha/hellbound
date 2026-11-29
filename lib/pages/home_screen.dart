@@ -79,7 +79,7 @@ extension _HomeScreen on _HellboundState {
         ]),
         button('Wall of Shame', () => go('wall'), secondary: true),
         button('Ban Chamber', () => go('ban'), secondary: true),
-        button('+ Summon a Pact', create),
+        button('+ Create New Pact', create),
       ],
     );
   }

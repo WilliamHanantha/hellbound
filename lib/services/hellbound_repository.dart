@@ -72,6 +72,7 @@ class HellboundRepository {
     'photo_or_text': 'Photo or Text',
   };
   static const consequences = {
+    // Sudah tidak bisa dipilih; tetap ada agar pact lama bisa dibaca.
     'funny_forfeit': 'Funny Forfeit',
     'private_shame_card': 'Private Shame Card',
     'app_ban': '24-Hour App Ban',

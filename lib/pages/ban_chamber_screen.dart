@@ -1,32 +1,18 @@
 part of '../hellbound.dart';
 
 extension _BanChamberScreen on _HellboundState {
-  Widget ban() => Column(
-    children: [
-      title('Ban Chamber', 'No doomscrolling for you, mortal.'),
-      mascot('happy'),
-      if (!pacts.any(
-        (p) =>
-            p.responsibleId == uid &&
-            (p.bannedUntil?.isAfter(DateTime.now()) ?? false),
-      ))
-        const Text('Your apps are safe. For now.'),
-      ...pacts
-          .where(
-            (p) =>
-                p.responsibleId == uid &&
-                (p.bannedUntil?.isAfter(DateTime.now()) ?? false),
-          )
-          .map(
-            (p) => panel([
-              Text(p.detail, style: Theme.of(context).textTheme.titleLarge),
-              Text(
-                remaining(p.bannedUntil!),
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              Text('Restricted until ${date(p.bannedUntil!)}'),
-            ]),
-          ),
-    ],
-  );
+  Widget ban() {
+    // Hanya ban milik pengguna sendiri, bukan anggota pact lain.
+    final banned = pacts
+        .where((p) => p.responsibleId == uid && p.isBanned)
+        .toList();
+    return Column(
+      children: [
+        title('Ban Chamber', 'No doomscrolling for you, mortal.'),
+        mascot('happy'),
+        if (banned.isEmpty) const Text('Your apps are safe. For now.'),
+        ...banned.map(banPanel),
+      ],
+    );
+  }
 }

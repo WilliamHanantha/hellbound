@@ -37,4 +37,12 @@ class Pact {
   Set<String> get requiredParticipants => {responsible, verifier, ...witnesses};
   final List<String> activity = ['Pact created'];
   DateTime? bannedUntil;
+
+  bool get isBanned => bannedUntil?.isAfter(DateTime.now()) ?? false;
+
+  // Shame card yang hanya boleh dilihat anggota pact.
+  bool get isPrivateShame =>
+      status == 'Breached' &&
+      consequence == 'Private Shame Card' &&
+      audience == 'Pact Members Only';
 }

@@ -90,6 +90,51 @@ extension _HellboundComponents on _HellboundState {
     ),
   );
 
+  Widget appLogo(String app) {
+    final (icon, background) = switch (app) {
+      'Instagram' => (FontAwesomeIcons.instagram, const Color(0xFFE1306C)),
+      'TikTok' => (FontAwesomeIcons.tiktok, Colors.black),
+      'YouTube' => (FontAwesomeIcons.youtube, const Color(0xFFFF0000)),
+      _ => (null, HellboundColors.accent),
+    };
+    return Container(
+      width: 64,
+      height: 64,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: icon == null
+          ? const Icon(Icons.apps, color: Colors.white, size: 34)
+          : FaIcon(icon, color: Colors.white, size: 34),
+    );
+  }
+
+  Widget banPanel(Pact p) => panel([
+    Row(
+      children: [
+        appLogo(p.detail),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(p.detail, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                remaining(p.bannedUntil!),
+                style: Theme.of(context).textTheme.headlineLarge,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+    const SizedBox(height: 12),
+    Text('Broken pact: ${p.title}'),
+    Text('Restricted until ${date(p.bannedUntil!)}'),
+  ]);
+
   Widget pactCard(Pact p) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Material(

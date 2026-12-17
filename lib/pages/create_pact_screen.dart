@@ -25,22 +25,18 @@ class _CreatePactState extends State<CreatePact> {
   final title = TextEditingController(),
       description = TextEditingController(),
       proof = TextEditingController(),
-      forfeit = TextEditingController(),
       announcement = TextEditingController();
   String responsible = '',
       verifier = '',
       type = 'Photo or Text',
-      consequence = 'Funny Forfeit',
+      consequence = 'Private Shame Card',
       appName = 'Instagram',
       audience = 'Pact Members Only';
   bool saving = false;
   String verifiedName = '';
   final selectedNames = <String, String>{};
-  String get detail => consequence == 'Funny Forfeit'
-      ? forfeit.text.trim()
-      : consequence == 'Private Shame Card'
-      ? announcement.text.trim()
-      : appName;
+  String get detail =>
+      consequence == 'Private Shame Card' ? announcement.text.trim() : appName;
 
   String person(String id) =>
       selectedNames[id] ??
@@ -59,13 +55,15 @@ class _CreatePactState extends State<CreatePact> {
     verifiedName = original.verifier;
     selectedNames[responsible] = original.responsible;
     type = original.evidenceType;
-    consequence = original.consequence;
-    audience = original.audience;
-    if (consequence == 'Funny Forfeit') forfeit.text = original.detail;
-    if (consequence == 'Private Shame Card') {
+    // Pact lama dengan Funny Forfeit harus memilih konsekuensi baru saat diedit.
+    if (original.consequence == 'Private Shame Card') {
       announcement.text = original.detail;
+      audience = original.audience;
     }
-    if (consequence == '24-Hour App Ban') appName = original.detail;
+    if (original.consequence == '24-Hour App Ban') {
+      consequence = original.consequence;
+      appName = original.detail;
+    }
     witnesses.addAll(
       original.memberIds.where((id) => id != responsible && id != verifier),
     );
@@ -78,7 +76,6 @@ class _CreatePactState extends State<CreatePact> {
     title.dispose();
     description.dispose();
     proof.dispose();
-    forfeit.dispose();
     announcement.dispose();
     super.dispose();
   }
@@ -243,13 +240,11 @@ class _CreatePactState extends State<CreatePact> {
               choice(
                 'Consequence',
                 consequence,
-                ['Funny Forfeit', 'Private Shame Card', '24-Hour App Ban'],
+                ['Private Shame Card', '24-Hour App Ban'],
                 (v) {
                   consequence = v;
                 },
               ),
-              if (consequence == 'Funny Forfeit')
-                input('Agreed forfeit', forfeit),
               if (consequence == 'Private Shame Card') ...[
                 input('Announcement', announcement),
                 choice('Visible to', audience, [

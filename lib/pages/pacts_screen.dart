@@ -54,7 +54,12 @@ extension _PactsScreen on _HellboundState {
             (p) => filter == 'Pending'
                 ? p.status == 'Awaiting Acceptance'
                 : filter == 'History'
-                ? ['Completed', 'Breached', 'Declined'].contains(p.status)
+                ? [
+                    'Completed',
+                    'Breached',
+                    'Declined',
+                    'Deleted',
+                  ].contains(p.status)
                 : ['Active', 'Under Verification'].contains(p.status),
           )
           .map(pactCard),

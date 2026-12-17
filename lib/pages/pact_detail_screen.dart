@@ -39,6 +39,10 @@ extension _PactDetailScreen on _HellboundState {
             button('Accept Pact', acceptPact),
           if (p.memberIds.contains(uid) && !p.acceptedBy.contains(uid))
             button('Decline', () => updateStatus('Declined'), secondary: true),
+          if (p.status == 'Awaiting Acceptance' && p.creatorId == uid) ...[
+            button('Edit Pact', () => create(original: p), secondary: true),
+            button('Delete Pact', () => confirmDeletePact(p)),
+          ],
         ],
         if (p.status == 'Active' && uid == p.responsibleId)
           button('Submit Evidence', () {
@@ -51,5 +55,45 @@ extension _PactDetailScreen on _HellboundState {
         if (p.notes.isNotEmpty) panel([label('REVIEW NOTES'), Text(p.notes)]),
       ],
     );
+  }
+
+  Future<void> confirmDeletePact(Pact pact) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Pact?'),
+        content: Text(
+          '“${pact.title}” will move to History and its invitations will be canceled.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete Pact'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    await perform(() async {
+      await repository.delete(pact);
+
+      if (!mounted) return;
+
+      refresh(() {
+        pact.status = 'Deleted';
+        alerts.removeWhere((alert) => alert['pact_id'] == pact.id);
+        selected = null;
+        filter = 'History';
+        page = 'pacts';
+      });
+
+      await load();
+    });
   }
 }

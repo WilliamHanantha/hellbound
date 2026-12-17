@@ -199,15 +199,15 @@ class HellboundRepository {
     params: {
       'pact': p.id,
       'accept': accept,
-      'expected_revision': p.revision,
+      if (p.revision > 0) 'expected_revision': p.revision,
     },
   );
 
   Future<void> review(Pact p, bool approve, String notes) async =>
-    await client.rpc(
-      'hellbound_review',
-      params: {'pact': p.id, 'approve': approve, 'notes': notes},
-  );
+      await client.rpc(
+        'hellbound_review',
+        params: {'pact': p.id, 'approve': approve, 'notes': notes},
+      );
 
   Future<Uint8List> photo(String path) =>
       client.storage.from('pact-evidence').download(path);

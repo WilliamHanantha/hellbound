@@ -282,9 +282,80 @@ class _HellboundState extends State<Hellbound> {
   }
 
   Future<void> acceptPact() => perform(() async {
-    await repository.respond(selected!, true);
+    final pact = selected!;
+
+    if (pact.consequence == 'Purgatory Tape' && uid == pact.verifierId) {
+      // Open video picker.
+      final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
+
+      // Cancelled by spectator.
+      if (file == null) return;
+
+      // Only accept MP4 and WebM.
+      final extension = file.name.toLowerCase().split('.').last;
+
+      final mime = switch (extension) {
+        'mp4' => 'video/mp4',
+        'webm' => 'video/webm',
+        _ => null,
+      };
+
+      if (mime == null) {
+        notify('Please select an MP4 or WebM video.');
+        return;
+      }
+
+      final bytes = await file.readAsBytes();
+
+      // Maximum upload size: 50 MB.
+      const maxBytes = 50 * 1024 * 1024;
+
+      if (bytes.isEmpty || bytes.length > maxBytes) {
+        notify('Video must be smaller than 50 MB.');
+        return;
+      }
+
+      if (!mounted) return;
+
+      // Final confirmation before uploading.
+      final confirmed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Submit Video & Accept Pact?'),
+          content: Text(
+            'Selected video: ${file.name}\n'
+            'Size: ${(bytes.length / (1024 * 1024)).toStringAsFixed(1)} MB\n\n'
+            'This video will remain inaccessible to the '
+            'responsible participant until the pact is breached.\n\n'
+            'By submitting this video, you accept the pact '
+            'as its verifier.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Submit & Accept'),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed != true || !mounted) return;
+
+      // Upload video and accept pact.
+      await repository.acceptPurgatoryTape(pact, bytes, mime, extension);
+    } else {
+      // Preserve normal acceptance for other participants.
+      await repository.respond(pact, true);
+    }
+
     await load();
   });
+
   void refresh(VoidCallback action) => setState(action);
   void go(String next) => setState(() {
     loginError = null;
@@ -323,7 +394,7 @@ class _HellboundState extends State<Hellbound> {
   }
 
   Future<void> updateStatus(String status) => perform(() async {
-     if (status == 'Declined') {
+    if (status == 'Declined') {
       await repository.respond(selected!, false);
     } else if (status == 'Under Verification') {
       await repository.submit(

@@ -75,6 +75,7 @@ class HellboundRepository {
     'funny_forfeit': 'Funny Forfeit',
     'private_shame_card': 'Private Shame Card',
     'app_ban': '24-Hour App Ban',
+    'purgatory_tape': 'Purgatory Tape',
   };
   Future<void> expireDue() async => await client.rpc('hellbound_expire_due');
 
@@ -202,6 +203,52 @@ class HellboundRepository {
       if (p.revision > 0) 'expected_revision': p.revision,
     },
   );
+
+  Future<void> acceptPurgatoryTape(
+    Pact p,
+    Uint8List bytes,
+    String mime,
+    String extension,
+  ) async {
+    const maxBytes = 50 * 1024 * 1024;
+
+    if (p.consequence != 'Purgatory Tape') {
+      throw StateError('Invalid consequence type.');
+    }
+
+    if (bytes.isEmpty || bytes.length > maxBytes) {
+      throw StateError('Invalid video size.');
+    }
+
+    if (!{'mp4': 'video/mp4', 'webm': 'video/webm'}.containsKey(extension) ||
+        {'mp4': 'video/mp4', 'webm': 'video/webm'}[extension] != mime) {
+      throw StateError('Unsupported video format.');
+    }
+
+    final path =
+        '$uid/${p.id}/${DateTime.now().microsecondsSinceEpoch}.$extension';
+
+    // Upload to private Supabase Storage.
+    await client.storage
+        .from('purgatory-tape-videos')
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: mime, upsert: false),
+        );
+
+    // Register video and accept invitation atomically.
+    await client.rpc(
+      'hellbound_accept_purgatory_tape',
+      params: {
+        'pact': p.id,
+        'video_path': path,
+        'video_mime': mime,
+        'video_size_bytes': bytes.length,
+        'expected_revision': p.revision,
+      },
+    );
+  }
 
   Future<void> review(Pact p, bool approve, String notes) async =>
       await client.rpc(

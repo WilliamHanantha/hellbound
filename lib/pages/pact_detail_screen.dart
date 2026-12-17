@@ -36,7 +36,12 @@ extension _PactDetailScreen on _HellboundState {
             'Accepted: ${p.acceptedBy.length} / ${p.memberIds.length} participants',
           ),
           if (p.memberIds.contains(uid) && !p.acceptedBy.contains(uid))
-            button('Accept Pact', acceptPact),
+            button(
+              p.consequence == 'Purgatory Tape' && uid == p.verifierId
+                  ? 'Submit Video & Accept'
+                  : 'Accept Pact',
+              acceptPact,
+            ),
           if (p.memberIds.contains(uid) && !p.acceptedBy.contains(uid))
             button('Decline', () => updateStatus('Declined'), secondary: true),
           if (p.status == 'Awaiting Acceptance' && p.creatorId == uid) ...[

@@ -56,12 +56,14 @@ extension _HellboundComponents on _HellboundState {
   Widget field(
     String label,
     TextEditingController controller, {
+    Key? key,
     bool secret = false,
     int lines = 1,
     String? Function(String?)? validator,
     String? errorText,
     ValueChanged<String>? onChanged,
   }) => Padding(
+    key: key,
     padding: const EdgeInsets.only(bottom: 16),
     child: TextFormField(
       controller: controller,

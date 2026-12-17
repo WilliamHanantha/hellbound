@@ -6,6 +6,7 @@ extension _AuthScreen on _HellboundState {
     return Form(
       key: authKey,
       child: Column(
+        key: ValueKey(registering),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(child: mascot('happy')),
@@ -19,12 +20,14 @@ extension _AuthScreen on _HellboundState {
             field(
               'Username',
               username,
+              key: const ValueKey('auth_username'),
               validator: (v) =>
                   (v ?? '').trim().isEmpty ? 'Username is required' : null,
             ),
           field(
             'Email',
             mail,
+            key: const ValueKey('auth_email'),
             errorText: registering ? registrationEmailError : loginEmailError,
             onChanged: (_) {
               clearLoginError();
@@ -38,6 +41,7 @@ extension _AuthScreen on _HellboundState {
           field(
             'Password',
             password,
+            key: const ValueKey('auth_password'),
             secret: true,
             errorText: registering ? null : loginError,
             onChanged: (_) => clearLoginError(),
@@ -49,6 +53,7 @@ extension _AuthScreen on _HellboundState {
             field(
               'Confirm Password',
               confirm,
+              key: const ValueKey('auth_confirm'),
               secret: true,
               validator: (v) =>
                   v != password.text ? 'Passwords do not match' : null,

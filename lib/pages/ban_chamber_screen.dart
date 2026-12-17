@@ -25,9 +25,6 @@ extension _BanChamberScreen on _HellboundState {
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
               Text('Restricted until ${date(p.bannedUntil!)}'),
-              const Text(
-                'A simulated restriction inside Hellbound. Nothing is blocked on your phone.',
-              ),
             ]),
           ),
     ],
